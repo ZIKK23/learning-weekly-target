@@ -33,7 +33,7 @@ backend/                  Express API (own package.json, own node_modules)
 - Frontend: React 19, Vite (rolldown-vite), Tailwind CSS, React Router DOM 7, plain `fetch` (no axios/react-query).
 - Backend: Node.js, Express 5, `pg` (raw SQL via a thin mysql2-compatible adapter in `db.js`, no ORM), `jsonwebtoken`, `nodemailer`, `node-cron`.
 - Database: Postgres via Supabase (Session pooler connection), managed via the Supabase SQL editor/dashboard.
-- No test framework is configured on either side (`backend` test script is a stub, no frontend test runner).
+- Backend tests use Node's built-in runner: `npm test` in `backend/`. Only the streak is covered. The frontend has no test runner.
 
 ## Backend conventions
 
@@ -67,7 +67,7 @@ backend/                  Express API (own package.json, own node_modules)
 
 ## Working agreements for AI agents
 
-- This is a small capstone codebase with no test suite — after backend changes, at minimum trace the affected route/controller logic manually (or ask to run the server) rather than assuming correctness from types alone.
+- This is a small capstone codebase with few tests — after backend changes, run `npm test` in `backend/` and at minimum trace the affected route/controller logic manually (or ask to run the server) rather than assuming correctness from types alone.
 - Match existing patterns (thin route → controller → raw SQL, `api.js` wrapper, try/catch/`console.error`/`status+error` JSON shape) over introducing new abstractions (no ORM, no state library, no new HTTP client) unless explicitly asked.
 - Don't add authentication/password features, rewrite the SQL dump into migrations, or restructure folders speculatively — this is scoped, ask first if a change goes beyond the request.
 - Indonesian-language content in `supabase_schema.sql` (module/submodule text) is real course content — don't translate or alter it as a side effect of unrelated changes.
