@@ -54,8 +54,8 @@ Learning Weekly Target is a web application designed to help students effectivel
 
 ### Database
 
-- **DBMS**: MySQL
-- **Tool**: phpMyAdmin (for development)
+- **DBMS**: PostgreSQL, hosted on Supabase
+- **Driver**: `pg` with raw SQL
 
 ---
 
@@ -64,7 +64,7 @@ Learning Weekly Target is a web application designed to help students effectivel
 ```
 learning-weekly-target/
 ├── backend/                 # Server-side application
-│   ├── capstone.sql        # Database schema & seed data
+│   ├── supabase_schema.sql # Database schema & seed data
 │   ├── server.js           # Express server setup
 │   ├── routes/             # API routes
 │   ├── middleware/         # Auth & validation middleware
@@ -88,7 +88,7 @@ Make sure your system has the following installed:
 
 - **Node.js** (v16 or higher)
 - **npm** or **yarn**
-- **XAMPP** or other MySQL server
+- **Supabase** project (PostgreSQL)
 - **Git** (for cloning repository)
 
 ---
@@ -104,14 +104,10 @@ cd learning-weekly-target
 
 ### 2️⃣ Setup Database
 
-1. Run **XAMPP** and activate **Apache** and **MySQL** modules
-2. Open browser, access [http://localhost/phpmyadmin](http://localhost/phpmyadmin)
-3. Create a new database named: **`capstone`**
-4. Import SQL file:
-   - Click **Import** tab
-   - Select file `backend/capstone.sql`
-   - Click **Go** or **Import**
-5. Verify that all tables have been created successfully
+1. Create a new project on [Supabase](https://supabase.com)
+2. Open the **SQL Editor** and run the contents of `backend/supabase_schema.sql` once
+3. Verify that all tables have been created successfully
+4. Copy the **Session pooler** connection string for `DATABASE_URL` in the next step
 
 ### 3️⃣ Setup Backend
 
@@ -123,8 +119,8 @@ cd backend
 npm install
 
 # Configure environment variables
-# Edit .env file according to your database configuration
-# Default: user=root, password=empty
+# Copy the template, then fill in your own values
+cp .env.example .env
 
 # Run server
 npm start
@@ -177,7 +173,7 @@ Application will run at **http://localhost:5173**
 ### Progress Tracking
 
 1. **Check Streak**:
-   - Streak will increase automatically after completing a full module
+   - Streak will increase automatically after completing a full module, at most once per day
    - View your streak on the dashboard
 2. **Leaderboard**:
    - Compare progress with other users
@@ -193,15 +189,18 @@ Application will run at **http://localhost:5173**
 
 ## 🔧 Environment Variables
 
-Create a `.env` file in the `backend/` directory with the following configuration:
+Copy `backend/.env.example` to `backend/.env` and fill in your own values:
 
 ```env
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=capstone
-JWT_SECRET=your_jwt_secret_key
+DATABASE_URL=your_supabase_session_pooler_url
 PORT=3000
+JWT_SECRET=your_jwt_secret_key
+JWT_EXPIRE=your_token_lifetime
+MAIL_HOST=your_smtp_host
+MAIL_PORT=your_smtp_port
+MAIL_USER=your_smtp_user
+MAIL_PASS=your_smtp_password
+FROM_EMAIL=your_sender_address
 ```
 
 ---
@@ -212,7 +211,8 @@ PORT=3000
 
 The streak system is designed to encourage learning consistency:
 
-- ✅ Complete all submodules in one module → Streak +1
+- ✅ Complete a full module → Streak +1, at most once per day
+- 📅 Miss a day → the next completed module starts the streak at 1 again
 - 🔥 Maintain daily/weekly streaks for higher ranking
 - 🏆 Appear on leaderboard based on total streaks
 
