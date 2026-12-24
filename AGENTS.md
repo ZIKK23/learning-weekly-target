@@ -58,7 +58,7 @@ backend/                  Express API (own package.json, own node_modules)
 - Live database is Postgres on Supabase. `supabase_schema.sql` is the source of truth: `CREATE TABLE` (no FKs yet) → seed `INSERT`s → FK `ALTER TABLE ADD CONSTRAINT`s (added after data load so insert order doesn't need to satisfy them) → `setval()` calls to bump each `SERIAL` sequence past the explicit seed ids.
 - MySQL `ENUM` columns became `TEXT` + `CHECK (col IN (...))`. MySQL's `ON UPDATE CURRENT_TIMESTAMP` has no native Postgres equivalent — it's replaced by a shared `set_updated_at()` trigger function attached to every table with an `updated_at` column (see top of the file). If you add a table with `updated_at`, add a matching `CREATE TRIGGER ... EXECUTE FUNCTION set_updated_at()`.
 - FK delete behavior is inconsistent across tables (some `ON DELETE CASCADE`, some default `RESTRICT`/no action, `fk_activities_module` cascades module deletion into a user's `activities` history). Check existing FK behavior before adding a new table/relation, and don't assume cascade semantics — verify per table.
-- **Do not commit real user data.** The seed data contains ~50 real emails and display names from actual users (see `users` table). Treat this as sensitive: don't add more real PII to it, and prefer a small synthetic seed set for any new sample data you add. If asked to "reset" or "reseed" the database, use synthetic data unless explicitly told otherwise.
+- **Do not commit real user data.** The seed data uses synthetic users on `example.com` (see `users` table). Keep it that way: never add real names or emails, including when asked to "reset" or "reseed" the database.
 
 ## Secrets
 

@@ -20,7 +20,7 @@ Learning Weekly Target is a web application designed to help students effectivel
 
 ### 🔥 Gamification System
 
-- **Streak System**: Earn streaks (fire 🔥) every time you complete a full module
+- **Streak System**: Earn a streak (fire 🔥) for each day in a row that you complete a full module
 - **Leaderboard**: Healthy competition by viewing rankings based on learning consistency
 - **Achievement Tracking**: Track achievements and learning progress
 
@@ -31,7 +31,7 @@ Learning Weekly Target is a web application designed to help students effectivel
 
 ### 🔐 Authentication & Security
 
-- **User Authentication**: Secure login/registration system with JWT
+- **User Authentication**: Email login with JWT. There is no password or registration form yet
 - **Protected Routes**: Controlled access for each user
 
 ---
@@ -40,7 +40,7 @@ Learning Weekly Target is a web application designed to help students effectivel
 
 ### Frontend
 
-- **Framework**: React 18
+- **Framework**: React 19
 - **Build Tool**: Vite
 - **Styling**: Tailwind CSS + Custom CSS
 - **Routing**: React Router DOM
@@ -66,15 +66,21 @@ learning-weekly-target/
 ├── backend/                 # Server-side application
 │   ├── supabase_schema.sql # Database schema & seed data
 │   ├── server.js           # Express server setup
-│   ├── routes/             # API routes
-│   ├── middleware/         # Auth & validation middleware
-│   └── .env                # Environment variables
+│   ├── src/
+│   │   ├── routes/         # API routes
+│   │   ├── controllers/    # Route handlers and SQL queries
+│   │   ├── middlewares/    # Auth & validation middleware
+│   │   ├── cron/           # Reminder and weekly feedback jobs
+│   │   ├── helpers/        # Tokens, week dates, email builders
+│   │   └── config/         # Database and email connections
+│   └── .env                # Environment variables (not in git)
 │
 ├── src/                    # Frontend application
 │   ├── components/         # Reusable React components
 │   ├── pages/             # Page components
 │   ├── assets/            # Images, icons, etc.
-│   └── App.jsx            # Main app component
+│   ├── api.js             # API client
+│   └── main.jsx           # Entry point and routes
 │
 ├── public/                # Static assets
 └── index.html             # HTML entry point
@@ -86,7 +92,7 @@ learning-weekly-target/
 
 Make sure your system has the following installed:
 
-- **Node.js** (v16 or higher)
+- **Node.js** (v20.19 or higher)
 - **npm** or **yarn**
 - **Supabase** project (PostgreSQL)
 - **Git** (for cloning repository)
@@ -151,8 +157,8 @@ Application will run at **http://localhost:5173**
 
 ### Getting Started
 
-1. **Registration**: Create a new account by filling out the registration form
-2. **Login**: Log in using your created credentials
+1. **Add a user**: `supabase_schema.sql` adds sample users. To add your own, insert a row in the `users` table
+2. **Login**: Log in with the email of a user in that table
 
 ### Setting Learning Targets
 
