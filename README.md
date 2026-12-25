@@ -1,255 +1,96 @@
 # Learning Weekly Target
 
-> **Capstone Project** - A weekly learning target management application with progress tracking and streak gamification system.
+A web app that helps students keep up with online courses. They choose modules and study days for the week, work through the lessons, and keep a streak.
 
-## 📋 About the Project
+It was our capstone for ASAH, a program by Dicoding and Accenture, and won Best Capstone Project. The [case study](https://hilmizikri.dev/projects/learning-weekly-target/) explains my part and the main decisions.
 
-Learning Weekly Target is a web application designed to help students effectively manage their weekly learning targets. The application provides a detailed progress tracking system, from classes, modules, to submodules, equipped with streak gamification features to increase learning motivation.
+![The dashboard, with today's goal, the lesson in progress, and a four-day streak](docs/images/dashboard.webp)
 
-**Note**: This is a capstone project developed as part of a learning program.
+|                                                                           |                                                                       |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| ![A lesson, with the modules and finished parts beside it](docs/images/lesson.webp) | ![The leaderboard, sorted by streak](docs/images/leaderboard.webp) |
 
----
+All screenshots use sample data.
 
-## ✨ Key Features
+## What it does
 
-### 🎯 Target Management
+- **Weekly target:** students pick their modules and study days for the week.
+- **Lessons:** each class has modules, and each module has short lessons to read and finish.
+- **Progress:** the dashboard shows today's goal, study time this week, and what is left.
+- **Streak and leaderboard:** finishing a module extends the streak, and the ten longest streaks are listed.
+- **Email:** a reminder every morning and a summary every Sunday evening.
 
-- **Weekly Targets**: Set module targets to complete each week
-- **Progress Tracking**: Monitor learning progress in real-time from class level to submodule
-- **Task Completion**: Mark submodules as complete with automatic tracking system
+## How it works
 
-### 🔥 Gamification System
-
-- **Streak System**: Earn a streak (fire 🔥) for each day in a row that you complete a full module
-- **Leaderboard**: Healthy competition by viewing rankings based on learning consistency
-- **Achievement Tracking**: Track achievements and learning progress
-
-### 📅 Scheduling
-
-- **Schedule Management**: Arrange daily study schedules
-- **Daily Planning**: Plan learning activities for time optimization
-
-### 🔐 Authentication & Security
-
-- **User Authentication**: Email login with JWT. There is no password or registration form yet
-- **Protected Routes**: Controlled access for each user
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-
-- **Framework**: React 19
-- **Build Tool**: Vite
-- **Styling**: Tailwind CSS + Custom CSS
-- **Routing**: React Router DOM
-
-### Backend
-
-- **Runtime**: Node.js
-- **Framework**: Express.js
-- **Authentication**: JWT (JSON Web Token)
-- **API**: RESTful API architecture
-
-### Database
-
-- **DBMS**: PostgreSQL, hosted on Supabase
-- **Driver**: `pg` with raw SQL
-
----
-
-## 🏗️ Application Architecture
-
-```
-learning-weekly-target/
-├── backend/                 # Server-side application
-│   ├── supabase_schema.sql # Database schema & seed data
-│   ├── server.js           # Express server setup
-│   ├── src/
-│   │   ├── routes/         # API routes
-│   │   ├── controllers/    # Route handlers and SQL queries
-│   │   ├── middlewares/    # Auth & validation middleware
-│   │   ├── cron/           # Reminder and weekly feedback jobs
-│   │   ├── helpers/        # Tokens, week dates, email builders
-│   │   └── config/         # Database and email connections
-│   └── .env                # Environment variables (not in git)
-│
-├── src/                    # Frontend application
-│   ├── components/         # Reusable React components
-│   ├── pages/             # Page components
-│   ├── assets/            # Images, icons, etc.
-│   ├── api.js             # API client
-│   └── main.jsx           # Entry point and routes
-│
-├── public/                # Static assets
-└── index.html             # HTML entry point
+```mermaid
+flowchart TB
+  Browser[React app in the browser] -- JWT --> API
+  subgraph Server[Express server]
+    API[API routes]
+    Jobs[Scheduled jobs]
+  end
+  API -- SQL --> DB[(PostgreSQL on Supabase)]
+  Jobs -- SQL --> DB
+  Jobs -- reminders and summaries --> Mail[SMTP email]
 ```
 
----
+- **A module is finished when all its lessons are.** The app works that out when it reads the data, so there is no separate "finished" column that could disagree with the lessons.
+- **A streak grows at most once a day.** It carries over from Sunday to Monday, and starts again at 1 after a missed day.
+- **The database moved without a rewrite.** The app started on MySQL. A small adapter gives PostgreSQL the same interface, so only the SQL that differs had to change.
+- **Emails go only to students with a target for the week.** The jobs run inside the API server, so they stop when it does.
 
-## 📦 Prerequisites
+## Stack
 
-Make sure your system has the following installed:
+| Part     | Built with                                   |
+| -------- | -------------------------------------------- |
+| App      | React 19, React Router, Vite, Tailwind CSS   |
+| API      | Node.js, Express 5, JSON Web Tokens          |
+| Data     | PostgreSQL on Supabase, plain SQL with `pg`  |
+| Email    | Nodemailer, node-cron                        |
+| Tests    | Node's built-in test runner                  |
 
-- **Node.js** (v20.19 or higher)
-- **npm** or **yarn**
-- **Supabase** project (PostgreSQL)
-- **Git** (for cloning repository)
-
----
-
-## 🚀 Installation & Setup
-
-### 1️⃣ Clone Repository
-
-```bash
-git clone <repository-url>
-cd learning-weekly-target
-```
-
-### 2️⃣ Setup Database
-
-1. Create a new project on [Supabase](https://supabase.com)
-2. Open the **SQL Editor** and run the contents of `backend/supabase_schema.sql` once
-3. Verify that all tables have been created successfully
-4. Copy the **Session pooler** connection string for `DATABASE_URL` in the next step
-
-### 3️⃣ Setup Backend
-
-```bash
-# Navigate to backend directory
-cd backend
-
-# Install dependencies
-npm install
-
-# Configure environment variables
-# Copy the template, then fill in your own values
-cp .env.example .env
-
-# Run server
-npm start
-```
-
-Server will run at **http://localhost:3000**
-
-### 4️⃣ Setup Frontend
-
-Open a new terminal (don't close the backend terminal):
-
-```bash
-# Return to root directory
-cd ..
-
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
-
-Application will run at **http://localhost:5173**
-
----
-
-## 📖 Usage Guide
-
-### Getting Started
-
-1. **Add a user**: `supabase_schema.sql` adds sample users. To add your own, insert a row in the `users` table
-2. **Login**: Log in with the email of a user in that table
-
-### Setting Learning Targets
-
-1. **Set Weekly Target**:
-   - Open the Weekly Targets page
-   - Select modules you want to complete this week
-   - Save your targets
-
-### Learning Process
-
-1. **Access Dashboard**: View an overview of your learning progress
-2. **Select Class**: Choose the class you want to study
-3. **Start Learning**:
-   - Open modules and submodules
-   - Read the provided materials
-   - Click "Next" button after finishing reading
-
-### Progress Tracking
-
-1. **Check Streak**:
-   - Streak will increase automatically after completing a full module, at most once per day
-   - View your streak on the dashboard
-2. **Leaderboard**:
-   - Compare progress with other users
-   - Motivation to study consistently
-
-### Schedule Management
-
-1. **Manage Schedule**:
-   - Set daily study schedules
-   - Plan optimal learning activities
-
----
-
-## 🔧 Environment Variables
-
-Copy `backend/.env.example` to `backend/.env` and fill in your own values:
-
-```env
-DATABASE_URL=your_supabase_session_pooler_url
-PORT=3000
-JWT_SECRET=your_jwt_secret_key
-JWT_EXPIRE=your_token_lifetime
-MAIL_HOST=your_smtp_host
-MAIL_PORT=your_smtp_port
-MAIL_USER=your_smtp_user
-MAIL_PASS=your_smtp_password
-FROM_EMAIL=your_sender_address
-```
-
----
-
-## 🎯 Key Features Explained
-
-### Streak System
-
-The streak system is designed to encourage learning consistency:
-
-- ✅ Complete a full module → Streak +1, at most once per day
-- 📅 Miss a day → the next completed module starts the streak at 1 again
-- 🔥 Maintain daily/weekly streaks for higher ranking
-- 🏆 Appear on leaderboard based on total streaks
-
-### Progress Tracking
-
-Progress tracking hierarchy:
+## Structure
 
 ```
-Class → Module → Submodule
+src/                          React app: pages, components, and one API client
+backend/server.js             Server entry: routes and scheduled jobs
+backend/src/controllers/      Request handlers and SQL
+backend/src/middlewares/      Login and weekly target checks
+backend/src/cron/             Daily reminder and weekly summary
+backend/src/config/           Database adapter and email connection
+backend/supabase_schema.sql   Tables and sample data
 ```
 
-- Each submodule can be marked as complete
-- Progress is calculated in real-time
-- Visual indicator for progress at each level
+## Run it
 
----
+You need Node 20.19 or newer, a Supabase project, and an SMTP account for the emails.
 
-## 🤝 Contributing
+1. In the Supabase SQL editor, run `backend/supabase_schema.sql` once.
+2. Start the API:
 
-This project is developed as a capstone project. For questions or suggestions, please contact through this repository.
+   ```bash
+   cd backend
+   npm install
+   cp .env.example .env   # fill in your own values
+   npm start
+   ```
 
-**Contact**: [zikrihilmi15@gmail.com](mailto:zikrihilmi15@gmail.com)
+3. In a second terminal, start the app from the project folder:
 
----
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-## 📄 License
+Open http://localhost:5173 and sign in with the email of a sample user from the `users` table. For `DATABASE_URL`, use the Session pooler address from Supabase.
 
-This project is created for learning purposes and capstone project evaluation.
+Run `npm test` in `backend/` for the streak tests.
 
----
+## Status
 
-## 🙏 Acknowledgments
+The capstone is finished and the app is no longer online. Two limits remain:
 
-Thank you to everyone who has supported the development of this project, including mentors, reviewers, and resources used in the learning process.
+- Signing in needs only a registered email. There is no password, so don't put real data in it.
+- Only the streak has automated tests.
+
+The interface mixes Indonesian and English, and the sample lessons are in Indonesian.
